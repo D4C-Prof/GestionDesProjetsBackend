@@ -82,4 +82,19 @@ class EntrepriseControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$[0].id").value(1));
     }
+
+    @Test
+    void cors_allowsConfiguredOrigin_andRejectsUntrustedOrigin() throws Exception {
+        when(entrepriseService.getAllEntreprises()).thenReturn(List.of());
+
+        mockMvc.perform(get("/entreprise/all")
+                        .header("Origin", "http://localhost:4200"))
+                .andExpect(status().isOk())
+                .andExpect(header().string("Access-Control-Allow-Origin", "http://localhost:4200"));
+
+        mockMvc.perform(get("/entreprise/all")
+                        .header("Origin", "https://evil.example"))
+                .andExpect(status().isForbidden())
+                .andExpect(header().doesNotExist("Access-Control-Allow-Origin"));
+    }
 }
