@@ -2,7 +2,8 @@ package tn.esprit.backend.service.impl;
 
 import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Service;
-import tn.esprit.backend.entity.Entreprise;
+import tn.esprit.backend.dto.EntrepriseDTO;
+import tn.esprit.backend.dto.IMapper;
 import tn.esprit.backend.repository.EntrepriseRepository;
 import tn.esprit.backend.service.IEntrepriseService;
 
@@ -12,16 +13,17 @@ import java.util.List;
 @AllArgsConstructor
 public class EntrepriseServiceImpl implements IEntrepriseService {
 
+    IMapper map;
     EntrepriseRepository entrepriseRepository;
 
     @Override
-    public Entreprise addEntreprise(Entreprise entreprise) {
-        return entrepriseRepository.save(entreprise);
+    public EntrepriseDTO addEntreprise(EntrepriseDTO entreprise) {
+        return map.toDTO(entrepriseRepository.save(map.toEntity(entreprise)));
     }
 
     @Override
-    public Entreprise updateEntreprise(Entreprise entreprise) {
-        return entrepriseRepository.save(entreprise);
+    public EntrepriseDTO updateEntreprise(EntrepriseDTO entreprise) {
+        return map.toDTO(entrepriseRepository.save(map.toEntity(entreprise)));
     }
 
     @Override
@@ -30,12 +32,12 @@ public class EntrepriseServiceImpl implements IEntrepriseService {
     }
 
     @Override
-    public Entreprise getEntrepriseById(Long id) {
-        return entrepriseRepository.findById(id).orElse(null);
+    public EntrepriseDTO getEntrepriseById(Long id) {
+        return map.toDTO(entrepriseRepository.findById(id).orElse(null));
     }
 
     @Override
-    public List<Entreprise> getAllEntreprises() {
-        return entrepriseRepository.findAll();
+    public List<EntrepriseDTO> getAllEntreprises() {
+        return map.eToDTOList(entrepriseRepository.findAll());
     }
 }

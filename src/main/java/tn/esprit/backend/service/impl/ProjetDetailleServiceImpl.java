@@ -2,6 +2,8 @@ package tn.esprit.backend.service.impl;
 
 import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Service;
+import tn.esprit.backend.dto.IMapper;
+import tn.esprit.backend.dto.PrjDetailDTO;
 import tn.esprit.backend.entity.Projet;
 import tn.esprit.backend.entity.ProjetDetaille;
 import tn.esprit.backend.repository.ProjetDetailleRepository;
@@ -16,15 +18,16 @@ public class ProjetDetailleServiceImpl implements IProjetDetailleService {
 
     ProjetDetailleRepository projetDetailleRepository;
     ProjetRepository projetRepository;
+    IMapper map;
 
     @Override
-    public ProjetDetaille addProjetDetaille(ProjetDetaille projetDetaille) {
-        return projetDetailleRepository.save(projetDetaille);
+    public PrjDetailDTO addProjetDetaille(PrjDetailDTO projetDetaille) {
+        return map.toDTO(projetDetailleRepository.save(map.toEntity(projetDetaille)));
     }
 
     @Override
-    public ProjetDetaille updateProjetDetaille(ProjetDetaille projetDetaille) {
-        return projetDetailleRepository.save(projetDetaille);
+    public PrjDetailDTO updateProjetDetaille(PrjDetailDTO projetDetaille) {
+        return map.toDTO(projetDetailleRepository.save(map.toEntity(projetDetaille)));
     }
 
     @Override
@@ -33,26 +36,26 @@ public class ProjetDetailleServiceImpl implements IProjetDetailleService {
     }
 
     @Override
-    public ProjetDetaille getProjetDetailleById(Long id) {
-        return projetDetailleRepository.findById(id).orElse(null);
+    public PrjDetailDTO getProjetDetailleById(Long id) {
+        return map.toDTO(projetDetailleRepository.findById(id).orElse(null));
     }
 
     @Override
-    public List<ProjetDetaille> getAllProjetsDetailles() {
-        return projetDetailleRepository.findAll();
+    public List<PrjDetailDTO> getAllProjetsDetailles() {
+        return map.pdToDTOList(projetDetailleRepository.findAll());
     }
 
     @Override
-    public List<ProjetDetaille> getProjetDetaillesByProjet(Long projetId) {
-        return projetDetailleRepository.findByProjetId(projetId);
+    public List<PrjDetailDTO> getProjetDetaillesByProjet(Long projetId) {
+        return map.pdToDTOList(projetDetailleRepository.findByProjetId(projetId));
     }
 
     @Override
-    public ProjetDetaille assignProjetDetailleToProjet(Long projetDetailleId, Long projetId) {
+    public PrjDetailDTO assignProjetDetailleToProjet(Long projetDetailleId, Long projetId) {
         ProjetDetaille projetDetaille = projetDetailleRepository.findById(projetDetailleId).orElse(null);
         Projet projet = projetRepository.findById(projetId).orElse(null);
         assert projetDetaille != null;
         projetDetaille.setProjet(projet);
-        return projetDetailleRepository.save(projetDetaille);
+        return map.toDTO(projetDetailleRepository.save(projetDetaille));
     }
 }

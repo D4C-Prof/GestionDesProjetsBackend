@@ -2,6 +2,8 @@ package tn.esprit.backend.service.impl;
 
 import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Service;
+import tn.esprit.backend.dto.EquipeDTO;
+import tn.esprit.backend.dto.IMapper;
 import tn.esprit.backend.entity.Entreprise;
 import tn.esprit.backend.entity.Equipe;
 import tn.esprit.backend.entity.Projet;
@@ -19,16 +21,16 @@ public class EquipeServiceImpl implements IEquipeService {
     EquipeRepository equipeRepository;
     EntrepriseRepository entrepriseRepository;
     ProjetRepository projetRepository;
+    IMapper map;
 
     @Override
-    public Equipe addEquipe(Equipe equipe) {
-        return equipeRepository.save(equipe);
+    public EquipeDTO addEquipe(EquipeDTO equipe) {
+        return map.toDTO(equipeRepository.save(map.toEntity(equipe)));
     }
 
     @Override
-    public Equipe updateEquipe(Equipe equipe) {
-        return equipeRepository.save(equipe);
-    }
+    public EquipeDTO updateEquipe(EquipeDTO equipe) {
+        return map.toDTO(equipeRepository.save(map.toEntity(equipe)));}
 
     @Override
     public void deleteEquipe(Long id) {
@@ -36,35 +38,35 @@ public class EquipeServiceImpl implements IEquipeService {
     }
 
     @Override
-    public Equipe getEquipeById(Long id) {
-        return equipeRepository.findById(id).orElse(null);
+    public EquipeDTO getEquipeById(Long id) {
+        return map.toDTO(equipeRepository.findById(id).orElse(null));
     }
 
     @Override
-    public List<Equipe> getAllEquipes() {
-        return equipeRepository.findAll();
+    public List<EquipeDTO> getAllEquipes() {
+        return map.eqToDTOList(equipeRepository.findAll());
     }
 
     @Override
-    public List<Equipe> getEquipesByEntreprise(Long entrepriseId) {
-        return equipeRepository.findByEntrepriseId(entrepriseId);
+    public List<EquipeDTO> getEquipesByEntreprise(Long entrepriseId) {
+        return map.eqToDTOList(equipeRepository.findByEntrepriseId(entrepriseId));
     }
 
     @Override
-    public Equipe assignEquipeToEntreprise(Long equipeId, Long entrepriseId) {
+    public EquipeDTO assignEquipeToEntreprise(Long equipeId, Long entrepriseId) {
         Equipe equipe = equipeRepository.findById(equipeId).orElse(null);
         Entreprise entreprise = entrepriseRepository.findById(entrepriseId).orElse(null);
         assert equipe != null;
         equipe.setEntreprise(entreprise);
-        return equipeRepository.save(equipe);
+        return map.toDTO(equipeRepository.save(equipe));
     }
 
     @Override
-    public Equipe assignEquipeToProjet(Long equipeId, Long projetId) {
+    public EquipeDTO assignEquipeToProjet(Long equipeId, Long projetId) {
         Equipe equipe = equipeRepository.findById(equipeId).orElse(null);
         Projet projet = projetRepository.findById(projetId).orElse(null);
         assert equipe != null;
         equipe.getProjets().add(projet);
-        return equipeRepository.save(equipe);
+        return map.toDTO(equipeRepository.save(equipe));
     }
 }
